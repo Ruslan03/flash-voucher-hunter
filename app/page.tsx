@@ -1,5 +1,5 @@
-import { HomeDiscoveryTemplate } from "@/components/templates/home-discovery-template"
+import { HomepageView } from "@/features/homepage"
 
 export default function Page() {
-  return <HomeDiscoveryTemplate />
+  return <HomepageView />
 }

@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import {
   Bell,
   ChevronDown,
@@ -15,10 +16,14 @@ import { JAKARTA_LOCATIONS } from "@/lib/mock-home-data"
 import { cn } from "@/lib/utils"
 
 const NAV_ITEMS = [
-  { label: "Discover", href: "#discover", active: true },
-  { label: "Flash Deals", href: "#flash-deals", active: false },
-  { label: "Merchants", href: "#popular-merchants", active: false },
-  { label: "My Vouchers", href: "#recommended", active: false },
+  { label: "Discover", href: "/", match: (p: string) => p === "/" },
+  { label: "Flash Deals", href: "/#flash-deals", match: () => false },
+  { label: "Merchants", href: "/#popular-merchants", match: () => false },
+  {
+    label: "My Vouchers",
+    href: "/my-vouchers",
+    match: (p: string) => p.startsWith("/my-vouchers"),
+  },
 ] as const
 
 interface SiteHeaderProps {
@@ -38,30 +43,37 @@ export function SiteHeader({
   onLocationChange,
   onOpenFilters,
 }: SiteHeaderProps) {
+  const pathname = usePathname()
+
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-card">
       {/* Desktop Top Navigation Bar (A1) */}
       <div className="mx-auto hidden h-16 max-w-7xl items-center justify-between gap-6 px-6 md:flex">
         <div className="flex items-center gap-8">
-          <BrandLogo />
+          <Link href="/" aria-label="FlashVoucherHunter Home">
+            <BrandLogo />
+          </Link>
           <nav aria-label="Main navigation" className="flex items-center gap-6">
-            {NAV_ITEMS.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                className={cn(
-                  "relative py-5 text-sm font-semibold transition-colors",
-                  item.active
-                    ? "text-primary"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {item.label}
-                {item.active && (
-                  <span className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-brand-yellow" />
-                )}
-              </Link>
-            ))}
+            {NAV_ITEMS.map((item) => {
+              const isActive = item.match(pathname)
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className={cn(
+                    "relative py-5 text-sm font-semibold transition-colors",
+                    isActive
+                      ? "text-primary"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {item.label}
+                  {isActive && (
+                    <span className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-brand-yellow" />
+                  )}
+                </Link>
+              )
+            })}
           </nav>
         </div>
 
