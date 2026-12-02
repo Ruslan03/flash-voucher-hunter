@@ -24,6 +24,15 @@ Determine levels by responsibility, not file size or element count. Not every fe
 6. Use props expressing UI needs: value, items/view model, status, disabled, and callbacks such as `onSubmit`. Do not pass entire API responses or repository objects to presentation components.
 7. Keep local interaction state in the nearest component that needs it. Lift shared state to the nearest common parent; do not add global state solely to connect components.
 
+## Automation IDs
+
+Follow the element-ID rules in [the slicing skill](../SKILL.md#element-ids-for-automation).
+Shared atoms forward caller-supplied IDs to the real DOM control. Molecules,
+organisms and page sections use contextual ID prefixes so repeated instances and
+simultaneously rendered responsive variants never duplicate IDs. Preserve IDs
+when extracting or reorganizing components unless a documented collision requires
+changing them.
+
 ## Composition Direction
 
 - Pages/containers compose templates and organisms; organisms compose molecules or atoms; molecules compose atoms. Skip levels when unnecessary.
