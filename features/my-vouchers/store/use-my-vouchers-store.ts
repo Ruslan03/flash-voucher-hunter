@@ -3,7 +3,7 @@
 import { create } from "zustand"
 import { devtools } from "zustand/middleware"
 
-import type { CampaignDto } from "@/lib/server/v1/types"
+import type { CampaignDto, VoucherPresentationDto } from "@/lib/server/v1/types"
 import {
   computeTabCounts,
   mapTabToApiStatus,
@@ -18,6 +18,7 @@ interface MyVouchersState {
   vouchers: MyVoucherItem[]
   counts: VoucherTabCounts
   selectedVoucherId: string | null
+  voucherDetails: Record<string, VoucherPresentationDto>
   campaignDetails: Record<string, CampaignDto>
   loadingCampaignIds: Record<string, boolean>
   isLoading: boolean
@@ -29,6 +30,9 @@ interface MyVouchersState {
   selectVoucher: (voucherId: string) => void
   openQrModal: (voucherId: string) => void
   closeQrModal: () => void
+  ensureVoucherPresentation: (
+    voucherId: string
+  ) => Promise<VoucherPresentationDto | null>
   ensureCampaignDetail: (campaignId: string) => Promise<CampaignDto | null>
 }
 
@@ -40,6 +44,7 @@ export const useMyVouchersStore = create<MyVouchersState>()(
       vouchers: [],
       counts: { active: 0, redeemed: 0, expired: 0 },
       selectedVoucherId: null,
+      voucherDetails: {},
       campaignDetails: {},
       loadingCampaignIds: {},
       isLoading: true,
@@ -104,6 +109,7 @@ export const useMyVouchersStore = create<MyVouchersState>()(
 
         const selectedItem = allItems.find((item) => item.id === nextSelected)
         if (selectedItem) {
+          void get().ensureVoucherPresentation(selectedItem.id)
           void get().ensureCampaignDetail(selectedItem.campaignId)
         }
       },
@@ -151,6 +157,7 @@ export const useMyVouchersStore = create<MyVouchersState>()(
 
         const selectedItem = tabItems.find((item) => item.id === nextSelected)
         if (selectedItem) {
+          void get().ensureVoucherPresentation(selectedItem.id)
           void get().ensureCampaignDetail(selectedItem.campaignId)
         }
       },
@@ -165,6 +172,7 @@ export const useMyVouchersStore = create<MyVouchersState>()(
           get().allVouchers.find((v) => v.id === voucherId) ??
           get().vouchers.find((v) => v.id === voucherId)
         if (item) {
+          void get().ensureVoucherPresentation(item.id)
           void get().ensureCampaignDetail(item.campaignId)
         }
       },
@@ -176,6 +184,34 @@ export const useMyVouchersStore = create<MyVouchersState>()(
 
       closeQrModal: () =>
         set({ isQrModalOpen: false }, false, "myVouchers/closeQrModal"),
+
+      ensureVoucherPresentation: async (voucherId) => {
+        const cached = get().voucherDetails[voucherId]
+        if (cached) {
+          return cached
+        }
+        const result = await myVouchersApi.getVoucherDetail(voucherId)
+        if (!result.ok) {
+          return null
+        }
+        set(
+          (state) => ({
+            voucherDetails: {
+              ...state.voucherDetails,
+              [voucherId]: result.data,
+            },
+            allVouchers: state.allVouchers.map((v) =>
+              v.id === voucherId ? { ...v, qrValue: result.data.qrValue } : v
+            ),
+            vouchers: state.vouchers.map((v) =>
+              v.id === voucherId ? { ...v, qrValue: result.data.qrValue } : v
+            ),
+          }),
+          false,
+          "myVouchers/fetchVoucherDetailSuccess"
+        )
+        return result.data
+      },
 
       ensureCampaignDetail: async (campaignId) => {
         const cached = get().campaignDetails[campaignId]

@@ -76,6 +76,13 @@ export interface VoucherPageDto {
   nextCursor: string | null
 }
 
+export interface VoucherPresentationDto extends VoucherDto {
+  code: string
+  qrValue: string
+  minTransactionIdr: number
+  participatingOutletIds: string[]
+}
+
 export interface ValidationResultDto {
   eligible: boolean
   reason: ValidationReason
