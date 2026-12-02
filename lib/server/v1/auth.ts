@@ -4,6 +4,25 @@ import type { Role, SessionActor } from "./types"
 
 export const SESSION_COOKIE_NAME = "fvh_session"
 
+export const DEMO_SESSION_TOKENS: Record<string, string> = {
+  rani: "customer-rani",
+  bagas: "customer-bagas",
+  mei: "customer-mei",
+  andi: "customer-andi",
+  sari: "customer-sari",
+  dewi: "cashier-dewi",
+}
+
+// Accept cookies issued by the earlier local demo login.
+const LEGACY_SESSION_ALIASES: Record<string, string> = {
+  "demo-customer-rani": "customer-rani",
+  "demo-customer-bagas": "customer-bagas",
+  "demo-customer-mei": "customer-mei",
+  "demo-customer-andi": "customer-andi",
+  "demo-customer-sari": "customer-sari",
+  "demo-merchant-dewi": "cashier-dewi",
+}
+
 const PRESET_SESSIONS: Record<string, SessionActor> = {
   "customer-rani": {
     userId: "U-1001",
@@ -15,6 +34,30 @@ const PRESET_SESSIONS: Record<string, SessionActor> = {
     userId: "U-1002",
     name: "Budi",
     email: "budi@example.com",
+    role: "CUSTOMER",
+  },
+  "customer-bagas": {
+    userId: "U-2002",
+    name: "Bagas",
+    email: "bagas@example.com",
+    role: "CUSTOMER",
+  },
+  "customer-mei": {
+    userId: "U-2003",
+    name: "Mei",
+    email: "mei@example.com",
+    role: "CUSTOMER",
+  },
+  "customer-andi": {
+    userId: "U-2004",
+    name: "Andi",
+    email: "andi@example.com",
+    role: "CUSTOMER",
+  },
+  "customer-sari": {
+    userId: "U-2005",
+    name: "Sari",
+    email: "sari@example.com",
     role: "CUSTOMER",
   },
   "cashier-dewi": {
@@ -44,15 +87,19 @@ const PRESET_SESSIONS: Record<string, SessionActor> = {
 }
 
 export type AuthResult =
-  | { ok: true; actor: SessionActor }
-  | { ok: false; status: 401 | 403 }
+  { ok: true; actor: SessionActor } | { ok: false; status: 401 | 403 }
 
 export function authenticateSession(request: NextRequest): SessionActor | null {
   const token = request.cookies.get(SESSION_COOKIE_NAME)?.value
   if (!token || token === "expired-session") {
     return null
   }
-  return PRESET_SESSIONS[token] ?? null
+  const canonicalToken = Object.hasOwn(LEGACY_SESSION_ALIASES, token)
+    ? LEGACY_SESSION_ALIASES[token]
+    : token
+  return Object.hasOwn(PRESET_SESSIONS, canonicalToken)
+    ? PRESET_SESSIONS[canonicalToken]
+    : null
 }
 
 export function requireRole(
@@ -69,7 +116,10 @@ export function requireRole(
   return { ok: true, actor }
 }
 
-export function hasOutletAccess(actor: SessionActor, outletId: string): boolean {
+export function hasOutletAccess(
+  actor: SessionActor,
+  outletId: string
+): boolean {
   if (!actor.merchantId || !actor.outletIds) {
     return false
   }

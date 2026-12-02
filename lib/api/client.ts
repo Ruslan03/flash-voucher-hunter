@@ -1,3 +1,5 @@
+import { redirectIfUnauthorized } from "./auth-redirect"
+
 import type {
   ApiEnvelope,
   CampaignAvailability,
@@ -163,6 +165,8 @@ export class ApiClient {
         cache: "no-store",
         signal: options.signal,
       })
+
+      redirectIfUnauthorized(response.status)
 
       let envelope: ApiEnvelope<T | null> | null = null
       try {
