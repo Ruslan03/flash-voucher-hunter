@@ -50,9 +50,7 @@ export function SiteHeader({
       {/* Desktop Top Navigation Bar (A1) */}
       <div className="mx-auto hidden h-16 max-w-7xl items-center justify-between gap-6 px-6 md:flex">
         <div className="flex items-center gap-8">
-          <Link href="/" aria-label="FlashVoucherHunter Home">
-            <BrandLogo />
-          </Link>
+          <BrandLogo />
           <nav aria-label="Main navigation" className="flex items-center gap-6">
             {NAV_ITEMS.map((item) => {
               const isActive = item.match(pathname)

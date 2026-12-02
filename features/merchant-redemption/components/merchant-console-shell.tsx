@@ -138,9 +138,9 @@ export function MerchantConsoleShell({ children }: MerchantConsoleShellProps) {
       {/* Desktop Night Purple Sidebar (A5) */}
       <aside className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col justify-between bg-sidebar px-4 py-5 text-sidebar-foreground md:flex">
         <div className="space-y-5">
-          <Link href="/merchant/redeem" className="block px-1">
+          <div className="px-1">
             <BrandLogo inverted />
-          </Link>
+          </div>
 
           {/* Merchant Outlet Context Card */}
           <div className="rounded-2xl bg-white/8 px-3.5 py-3">
