@@ -12,6 +12,7 @@ import type {
   ValidationResultDto,
   VoucherDto,
   VoucherPageDto,
+  VoucherPresentationDto,
   VoucherStatus,
 } from "@/lib/server/v1/types"
 
@@ -255,6 +256,19 @@ export class ApiClient {
       query: { ...query },
       signal,
     })
+  }
+
+  getMyVoucherDetail(
+    voucherId: string,
+    signal?: AbortSignal
+  ): Promise<ApiResult<VoucherPresentationDto>> {
+    return this.request<VoucherPresentationDto>(
+      `/me/vouchers/${encodeURIComponent(voucherId)}`,
+      {
+        method: "GET",
+        signal,
+      }
+    )
   }
 
   validateMerchantVoucher(

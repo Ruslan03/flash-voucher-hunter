@@ -29,6 +29,7 @@ import type {
   ValidationResultDto,
   VoucherDto,
   VoucherPageDto,
+  VoucherPresentationDto,
   VoucherRecord,
   VoucherStatus,
 } from "./types"
@@ -1024,6 +1025,49 @@ export function listCustomerVouchersV1(params: {
   }
 }
 
+export function getCustomerVoucherDetailV1(params: {
+  actor: SessionActor
+  voucherId: string
+}): ServiceResult<VoucherPresentationDto> {
+  const db = getDb()
+  const now = new Date()
+  const nowMs = now.getTime()
+  const serverTime = formatWibIso(now)
+
+  const voucher = db.vouchers.find(
+    (v) => v.id === params.voucherId && v.customerId === params.actor.userId
+  )
+  if (!voucher) {
+    return {
+      ok: false,
+      status: 404,
+      code: "RESOURCE_NOT_FOUND",
+      message: "Resource not found.",
+      serverTime,
+    }
+  }
+
+  const campaign = db.campaigns.find((c) => c.id === voucher.campaignId)
+  const baseDto = toVoucherDto(voucher, nowMs)
+
+  return {
+    ok: true,
+    status: 200,
+    code: "VOUCHER_FOUND",
+    message: "Get customer voucher detail.",
+    data: {
+      ...baseDto,
+      code: voucher.code,
+      qrValue: voucher.code,
+      minTransactionIdr: campaign?.minTransactionIdr ?? 0,
+      participatingOutletIds: campaign
+        ? [...campaign.participatingOutletIds]
+        : [],
+    },
+    serverTime,
+  }
+}
+
 export function validateMerchantVoucherV1(params: {
   actor: SessionActor
   code: string
@@ -1056,7 +1100,10 @@ export function validateMerchantVoucherV1(params: {
     }
   }
 
-  const voucher = db.vouchers.find((v) => v.code === params.code)
+  const normalizedCode = params.code.trim().toUpperCase()
+  const voucher = db.vouchers.find(
+    (v) => v.code === params.code || v.code.toUpperCase() === normalizedCode
+  )
 
   const finishValidation = (
     eligible: boolean,

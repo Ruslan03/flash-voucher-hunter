@@ -8,6 +8,7 @@ import type {
   CampaignDto,
   VoucherDto,
   VoucherPageDto,
+  VoucherPresentationDto,
   VoucherStatus,
 } from "@/lib/server/v1/types"
 import type { MyVoucherItem, MyVoucherTab, VoucherTabCounts } from "../types"
@@ -143,6 +144,13 @@ export const myVouchersApi = {
     signal?: AbortSignal
   ): Promise<ApiResult<VoucherPageDto>> {
     return apiClient.listMyVouchers(query, signal)
+  },
+
+  getVoucherDetail(
+    voucherId: string,
+    signal?: AbortSignal
+  ): Promise<ApiResult<VoucherPresentationDto>> {
+    return apiClient.getMyVoucherDetail(voucherId, signal)
   },
 
   getCampaign(
