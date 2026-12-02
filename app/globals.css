@@ -5,125 +5,275 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: var(--font-sans);
-    --color-sidebar-ring: var(--sidebar-ring);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar: var(--sidebar);
-    --color-chart-5: var(--chart-5);
-    --color-chart-4: var(--chart-4);
-    --color-chart-3: var(--chart-3);
-    --color-chart-2: var(--chart-2);
-    --color-chart-1: var(--chart-1);
-    --color-ring: var(--ring);
-    --color-input: var(--input);
-    --color-border: var(--border);
-    --color-destructive: var(--destructive);
-    --color-accent-foreground: var(--accent-foreground);
-    --color-accent: var(--accent);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-muted: var(--muted);
-    --color-secondary-foreground: var(--secondary-foreground);
-    --color-secondary: var(--secondary);
-    --color-primary-foreground: var(--primary-foreground);
-    --color-primary: var(--primary);
-    --color-popover-foreground: var(--popover-foreground);
-    --color-popover: var(--popover);
-    --color-card-foreground: var(--card-foreground);
-    --color-card: var(--card);
-    --color-foreground: var(--foreground);
-    --color-background: var(--background);
-    --radius-sm: calc(var(--radius) * 0.6);
-    --radius-md: calc(var(--radius) * 0.8);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
-    --radius-2xl: calc(var(--radius) * 1.8);
-    --radius-3xl: calc(var(--radius) * 2.2);
-    --radius-4xl: calc(var(--radius) * 2.6);
+  /* Typography */
+  --font-heading: var(--font-sans);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  /* Brand Palette (Flash Voucher Hunter) */
+  --color-brand-purple: var(--brand-purple);
+  --color-brand-night: var(--brand-night);
+  --color-brand-yellow: var(--brand-yellow);
+  --color-brand-orange: var(--brand-orange);
+  --color-brand-lilac: var(--brand-lilac);
+  --color-brand-cloud: var(--brand-cloud);
+
+  /* Call-to-Action & Semantic Status */
+  --color-cta: var(--cta);
+  --color-cta-foreground: var(--cta-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-subtle: var(--success-subtle);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-subtle: var(--warning-subtle);
+
+  --color-status-active: var(--status-active);
+  --color-status-active-bg: var(--status-active-bg);
+  --color-status-redeemed: var(--status-redeemed);
+  --color-status-redeemed-bg: var(--status-redeemed-bg);
+  --color-status-expired: var(--status-expired);
+  --color-status-expired-bg: var(--status-expired-bg);
+  --color-status-rejected: var(--status-rejected);
+  --color-status-rejected-bg: var(--status-rejected-bg);
+
+  /* Core Semantic Tokens */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Charts */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Merchant Console Sidebar */
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Radius Scale (16-20px rounded cards) */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: var(--radius);
+  --radius-xl: 1em;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 1.75rem;
+  --radius-4xl: 2rem;
+
+  /* Elevation Shadows */
+  --shadow-card: var(--card-shadow);
+  --shadow-card-hover: var(--card-shadow-hover);
+  --shadow-elevated: var(--elevated-shadow);
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+  /* Raw Brand Swatches — Chapter 04 Mockup Design Reference */
+  --brand-purple: #3d1a8c;
+  --brand-night: #2a0f66;
+  --brand-yellow: #ffc21a;
+  --brand-orange: #ff8a1f;
+  --brand-lilac: #ede7fa;
+  --brand-cloud: #f5f4f9;
+
+  /* CTA & Status Semantics */
+  --cta: #ffc21a;
+  --cta-foreground: #2a0f66;
+
+  --success: #12a150;
+  --success-foreground: #ffffff;
+  --success-subtle: #e7f7ee;
+
+  --warning: #ff8a1f;
+  --warning-foreground: #2a0f66;
+  --warning-subtle: #fff2e5;
+
+  --status-active: #12a150;
+  --status-active-bg: #e7f7ee;
+  --status-redeemed: #3d1a8c;
+  --status-redeemed-bg: #ede7fa;
+  --status-expired: #645c7a;
+  --status-expired-bg: #eceaf3;
+  --status-rejected: #dc2626;
+  --status-rejected-bg: #fdecec;
+
+  /* Core Theme Tokens (Light) */
+  --background: #f5f4f9;
+  --foreground: #1a1033;
+  --card: #ffffff;
+  --card-foreground: #1a1033;
+  --popover: #ffffff;
+  --popover-foreground: #1a1033;
+  --primary: #3d1a8c;
+  --primary-foreground: #ffffff;
+  --secondary: #ede7fa;
+  --secondary-foreground: #3d1a8c;
+  --muted: #eceaf3;
+  --muted-foreground: #645c7a;
+  --accent: #ede7fa;
+  --accent-foreground: #2a0f66;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e4dff0;
+  --input: #e4dff0;
+  --ring: #3d1a8c;
+
+  /* Charts */
+  --chart-1: #3d1a8c;
+  --chart-2: #ff8a1f;
+  --chart-3: #ffc21a;
+  --chart-4: #12a150;
+  --chart-5: #8b6ce0;
+
+  /* Base Card Radius: 16px (xl = 20px) */
+  --radius: 1rem;
+
+  /* Merchant Console Dark Sidebar */
+  --sidebar: #2a0f66;
+  --sidebar-foreground: #f5f4f9;
+  --sidebar-primary: #ffc21a;
+  --sidebar-primary-foreground: #2a0f66;
+  --sidebar-accent: #3d1a8c;
+  --sidebar-accent-foreground: #ffc21a;
+  --sidebar-border: rgb(255 255 255 / 12%);
+  --sidebar-ring: #ffc21a;
+
+  /* Soft Purple-Tinted Elevation */
+  --card-shadow:
+    0 2px 12px -2px rgb(42 15 102 / 6%), 0 1px 3px 0 rgb(42 15 102 / 4%);
+  --card-shadow-hover:
+    0 10px 28px -6px rgb(61 26 140 / 12%), 0 4px 10px -2px rgb(42 15 102 / 5%);
+  --elevated-shadow:
+    0 16px 40px -8px rgb(42 15 102 / 16%), 0 4px 12px -2px rgb(42 15 102 / 6%);
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+  --brand-purple: #6b46d6;
+  --brand-night: #1c0a47;
+  --brand-yellow: #ffc21a;
+  --brand-orange: #ff8a1f;
+  --brand-lilac: #2d1b5e;
+  --brand-cloud: #14092e;
+
+  --cta: #ffc21a;
+  --cta-foreground: #2a0f66;
+
+  --success: #22c569;
+  --success-foreground: #072814;
+  --success-subtle: rgb(18 161 80 / 18%);
+
+  --warning: #ff9c40;
+  --warning-foreground: #2a0f66;
+  --warning-subtle: rgb(255 138 31 / 18%);
+
+  --status-active: #34d379;
+  --status-active-bg: rgb(18 161 80 / 20%);
+  --status-redeemed: #c4b5fd;
+  --status-redeemed-bg: rgb(107 70 214 / 28%);
+  --status-expired: #a89fc2;
+  --status-expired-bg: rgb(255 255 255 / 10%);
+  --status-rejected: #f87171;
+  --status-rejected-bg: rgb(220 38 38 / 20%);
+
+  --background: #14092e;
+  --foreground: #f5f4f9;
+  --card: #1e1042;
+  --card-foreground: #f5f4f9;
+  --popover: #1e1042;
+  --popover-foreground: #f5f4f9;
+  --primary: #7c5cfa;
+  --primary-foreground: #ffffff;
+  --secondary: #2a1759;
+  --secondary-foreground: #ede7fa;
+  --muted: #25144d;
+  --muted-foreground: #b3a8cc;
+  --accent: #2d1b5e;
+  --accent-foreground: #f5f4f9;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: rgb(237 231 250 / 12%);
+  --input: rgb(237 231 250 / 16%);
+  --ring: #ffc21a;
+
+  --chart-1: #8b6ce8;
+  --chart-2: #ff8a1f;
+  --chart-3: #ffc21a;
+  --chart-4: #22c569;
+  --chart-5: #c4b5fd;
+
+  --sidebar: #160836;
+  --sidebar-foreground: #f5f4f9;
+  --sidebar-primary: #ffc21a;
+  --sidebar-primary-foreground: #2a0f66;
+  --sidebar-accent: #2a1759;
+  --sidebar-accent-foreground: #ffc21a;
+  --sidebar-border: rgb(237 231 250 / 10%);
+  --sidebar-ring: #ffc21a;
+
+  --card-shadow: 0 2px 12px -2px rgb(0 0 0 / 35%), 0 1px 3px 0 rgb(0 0 0 / 25%);
+  --card-shadow-hover:
+    0 12px 28px -6px rgb(0 0 0 / 50%), 0 4px 10px -2px rgb(0 0 0 / 30%);
+  --elevated-shadow:
+    0 18px 42px -8px rgb(0 0 0 / 60%), 0 4px 12px -2px rgb(0 0 0 / 35%);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    }
+  }
+
   body {
     @apply bg-background text-foreground;
-    }
+  }
+
   html {
     @apply font-sans;
-    }
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading font-bold tracking-tight;
+  }
+}
+
+@layer utilities {
+  .bg-hero-gradient {
+    background-image: linear-gradient(135deg,
+        #2a0f66 0%,
+        #3d1a8c 55%,
+        #5228b5 100%);
+  }
+
+  .bg-promo-gradient {
+    background-image: linear-gradient(90deg, #ffc21a 0%, #ff8a1f 100%);
+  }
+
+  .tabular-metrics {
+    font-variant-numeric: tabular-nums;
+  }
 }

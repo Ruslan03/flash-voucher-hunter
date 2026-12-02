@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "skills": {
+    "wireframe-to-ui": {
+      "source": "/home/ruslan/workspace/experiments/wireframe-to-shadcn-ui",
+      "sourceType": "local",
+      "computedHash": "99a1269da4eb7fe8bb92d56800a42120badcb3cec026b397477bc5977c2027d0"
+    }
+  }
+}
