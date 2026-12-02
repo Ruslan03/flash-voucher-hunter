@@ -1,12 +1,13 @@
 "use client"
 
 import * as React from "react"
+import { useRouter } from "next/navigation"
 import { AlertCircle, CheckCircle2, X } from "lucide-react"
 
 import { CategoryPills } from "@/components/molecules/category-pills"
 import { MobileBottomNav } from "@/components/organisms/mobile-bottom-nav"
 import { SiteHeader } from "@/components/organisms/site-header"
-import { HOME_CATEGORIES } from "@/lib/mock-home-data"
+import { HOME_CATEGORIES, type MockCampaign } from "@/lib/mock-home-data"
 import { cn } from "@/lib/utils"
 import { useAuthStore, useVoucherStore } from "@/stores"
 import { useHomepageStore } from "../store/use-homepage-store"
@@ -18,6 +19,7 @@ import { PopularMerchantsSection } from "./popular-merchants-section"
 import { RecommendedVouchersSection } from "./recommended-vouchers-section"
 
 export function HomepageView() {
+  const router = useRouter()
   const user = useAuthStore((s) => s.user)
   const syncSessionCookie = useAuthStore((s) => s.syncSessionCookie)
 
@@ -40,7 +42,6 @@ export function HomepageView() {
   const resetFilters = useHomepageStore((s) => s.resetFilters)
   const dismissFeedback = useHomepageStore((s) => s.dismissFeedback)
   const fetchCampaigns = useHomepageStore((s) => s.fetchCampaigns)
-  const claimCampaign = useHomepageStore((s) => s.claimCampaign)
 
   const vouchers = useVoucherStore((s) => s.vouchers)
   const fetchVouchers = useVoucherStore((s) => s.fetchVouchers)
@@ -57,9 +58,12 @@ export function HomepageView() {
 
   React.useEffect(() => {
     const controller = new AbortController()
-    const timeoutId = window.setTimeout(() => {
-      void fetchCampaigns({ signal: controller.signal })
-    }, query ? 200 : 0)
+    const timeoutId = window.setTimeout(
+      () => {
+        void fetchCampaigns({ signal: controller.signal })
+      },
+      query ? 200 : 0
+    )
 
     return () => {
       window.clearTimeout(timeoutId)
@@ -75,6 +79,13 @@ export function HomepageView() {
   const recommendedDeals = React.useMemo(
     () => campaigns.filter((c) => c.section === "recommended"),
     [campaigns]
+  )
+
+  const openCampaignDetail = React.useCallback(
+    (campaign: MockCampaign) => {
+      router.push(`/vouchers/${encodeURIComponent(campaign.id)}`)
+    },
+    [router]
   )
 
   const scrollToDeals = React.useCallback(() => {
@@ -112,7 +123,7 @@ export function HomepageView() {
               onQueryChange={setQuery}
               onLocationChange={setLocation}
               onSearchSubmit={scrollToDeals}
-              onClaimFeatured={claimCampaign}
+              onClaimFeatured={openCampaignDetail}
             />
           ) : (
             <div className="bg-hero-gradient h-44 w-full animate-pulse md:h-96" />
@@ -178,7 +189,7 @@ export function HomepageView() {
             claimedIds={claimedIds}
             activeFilterLabel={activeFilterLabel}
             onResetFilters={resetFilters}
-            onSelectCampaign={claimCampaign}
+            onSelectCampaign={openCampaignDetail}
           />
         )}
 
@@ -192,7 +203,7 @@ export function HomepageView() {
         <RecommendedVouchersSection
           campaigns={recommendedDeals}
           claimedIds={claimedIds}
-          onSelectCampaign={claimCampaign}
+          onSelectCampaign={openCampaignDetail}
         />
 
         <FlashAlertsBanner />
