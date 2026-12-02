@@ -94,7 +94,7 @@ export function createCampaignApi(options: Options = {}): CampaignApi {
 
   async function getCampaign(id: string): Promise<Result<Campaign>> {
     const result = await request(
-      `/api/v1/campaigns/${encodeURIComponent(id)}`,
+      `/campaigns/${encodeURIComponent(id)}`,
       {
         headers: { Accept: "application/json" },
       }
@@ -144,7 +144,7 @@ export function createCampaignApi(options: Options = {}): CampaignApi {
     key: string
   ): Promise<Result<ClaimReceipt>> {
     const result = await request(
-      `/api/v1/campaigns/${encodeURIComponent(id)}/claims`,
+      `/campaigns/${encodeURIComponent(id)}/claims`,
       {
         method: "POST",
         headers: { Accept: "application/json", "Idempotency-Key": key },
