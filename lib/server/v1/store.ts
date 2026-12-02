@@ -17,6 +17,10 @@ import type {
   CampaignSort,
   CampaignState,
   IdempotencyRecord,
+  MerchantActivityAction,
+  MerchantActivityDto,
+  MerchantActivityPageDto,
+  MerchantActivityResultCode,
   OutletRecord,
   RedemptionDto,
   RedemptionRecord,
@@ -378,16 +382,52 @@ function createInitialDb(): MockV1DbState {
     },
   ]
 
+  const activities: ActivityRecord[] = [
+    {
+      id: "A-9001",
+      actorId: "U-3001",
+      merchantId: "M-01",
+      outletId: "O-0101",
+      action: "VOUCHER_REDEMPTION",
+      resourceId: "V-5004",
+      resultCode: "REDEEMED",
+      requestId: "req-seed-redeem-1",
+      occurredAt: offsetIso(baseMs, -30 * MINUTE_MS),
+    },
+    {
+      id: "A-9002",
+      actorId: "U-3001",
+      merchantId: "M-01",
+      outletId: "O-0101",
+      action: "VOUCHER_VALIDATION",
+      resourceId: "V-5004",
+      resultCode: "ALREADY_REDEEMED",
+      requestId: "req-seed-val-2",
+      occurredAt: offsetIso(baseMs, -22 * MINUTE_MS),
+    },
+    {
+      id: "A-9003",
+      actorId: "U-3001",
+      merchantId: "M-01",
+      outletId: "O-0101",
+      action: "VOUCHER_REDEMPTION",
+      resourceId: "V-5001",
+      resultCode: "BELOW_MINIMUM",
+      requestId: "req-seed-rdm-3",
+      occurredAt: offsetIso(baseMs, -12 * MINUTE_MS),
+    },
+  ]
+
   return {
     outlets,
     campaigns,
     vouchers,
     redemptions,
-    activities: [],
+    activities,
     idempotency: new Map<string, IdempotencyRecord>(),
     voucherSeq: 5007,
     redemptionSeq: 7001,
-    activitySeq: 1,
+    activitySeq: 9004,
   }
 }
 
@@ -477,7 +517,7 @@ function recordActivity(
   db: MockV1DbState,
   entry: Omit<ActivityRecord, "id">
 ): void {
-  const id = `ACT-${db.activitySeq++}`
+  const id = `A-${db.activitySeq++}`
   db.activities.push({ id, ...entry })
 }
 
@@ -1029,8 +1069,11 @@ export function validateMerchantVoucherV1(params: {
       actorId: params.actor.userId,
       merchantId: outlet.merchantId,
       outletId: outlet.id,
-      action: "VOUCHER_VALIDATED",
-      resourceId,
+      action: "VOUCHER_VALIDATION",
+      resourceId:
+        reason === "INVALID_CODE" || reason === "NOT_HONOURED"
+          ? null
+          : resourceId,
       resultCode: reason,
       requestId: params.requestId,
       occurredAt: serverTime,
@@ -1193,7 +1236,7 @@ export function redeemMerchantVoucherV1(params: {
       actorId: params.actor.userId,
       merchantId: outlet.merchantId,
       outletId: outlet.id,
-      action: "VOUCHER_REDEEM_REJECTED",
+      action: "VOUCHER_REDEMPTION",
       resourceId: voucher.id,
       resultCode: code,
       requestId: params.requestId,
@@ -1255,8 +1298,8 @@ export function redeemMerchantVoucherV1(params: {
     actorId: params.actor.userId,
     merchantId: outlet.merchantId,
     outletId: outlet.id,
-    action: "VOUCHER_REDEEMED",
-    resourceId: redemption.id,
+    action: "VOUCHER_REDEMPTION",
+    resourceId: voucher.id,
     resultCode: "REDEEMED",
     requestId: params.requestId,
     occurredAt: serverTime,
@@ -1281,6 +1324,203 @@ export function redeemMerchantVoucherV1(params: {
     code: "REDEEMED",
     message: "Redeem a voucher.",
     data: redemption,
+    serverTime,
+  }
+}
+
+export function listMerchantActivitiesV1(params: {
+  actor: SessionActor
+  limit: number
+  cursor: string | null
+  outletId: string | null
+  action: MerchantActivityAction | null
+  resultCode: MerchantActivityResultCode | null
+  from: string | null
+  to: string | null
+}): ServiceResult<MerchantActivityPageDto> {
+  const db = getDb()
+  const now = new Date()
+  const nowMs = now.getTime()
+  const serverTime = formatWibIso(now)
+
+  if (
+    !params.actor.merchantId ||
+    !params.actor.outletIds ||
+    params.actor.outletIds.length === 0
+  ) {
+    return {
+      ok: false,
+      status: 403,
+      code: "FORBIDDEN",
+      message: "This action is outside your access scope.",
+      serverTime,
+    }
+  }
+
+  if (params.outletId && !hasOutletAccess(params.actor, params.outletId)) {
+    return {
+      ok: false,
+      status: 403,
+      code: "FORBIDDEN",
+      message: "This action is outside your access scope.",
+      serverTime,
+    }
+  }
+
+  const filterFingerprint = sha256Hex(
+    JSON.stringify({
+      actorId: params.actor.userId,
+      outletId: params.outletId,
+      action: params.action,
+      resultCode: params.resultCode,
+      from: params.from,
+      to: params.to,
+      limit: params.limit,
+    })
+  )
+
+  let cursorBound: {
+    occurredAtMs: number
+    id: string
+    upperBoundMs: number
+  } | null = null
+
+  if (params.cursor !== null) {
+    const parsed = decodeCursor<{
+      fp?: unknown
+      ts?: unknown
+      id?: unknown
+      ub?: unknown
+    }>(params.cursor)
+    if (
+      !parsed ||
+      parsed.fp !== filterFingerprint ||
+      typeof parsed.ts !== "number" ||
+      !Number.isFinite(parsed.ts) ||
+      typeof parsed.id !== "string" ||
+      parsed.id.length === 0 ||
+      typeof parsed.ub !== "number" ||
+      !Number.isFinite(parsed.ub)
+    ) {
+      return {
+        ok: false,
+        status: 400,
+        code: "REQUEST_INVALID",
+        message: "Request fields or headers are invalid.",
+        serverTime,
+      }
+    }
+    cursorBound = {
+      occurredAtMs: parsed.ts,
+      id: parsed.id,
+      upperBoundMs: parsed.ub,
+    }
+  }
+
+  const allowedOutlets = new Set(params.actor.outletIds)
+  const isCashier = params.actor.role === "CASHIER"
+  const fromMs = params.from ? Date.parse(params.from) : null
+  const toMs = params.to ? Date.parse(params.to) : null
+  const upperBoundMs = cursorBound?.upperBoundMs ?? nowMs
+
+  const filtered = db.activities
+    .filter(
+      (a): a is ActivityRecord & {
+        merchantId: string
+        action: MerchantActivityAction
+        resultCode: MerchantActivityResultCode
+      } =>
+        a.merchantId === params.actor.merchantId &&
+        (a.action === "VOUCHER_VALIDATION" || a.action === "VOUCHER_REDEMPTION")
+    )
+    .filter((a) => {
+      if (isCashier) {
+        return (
+          a.actorId === params.actor.userId &&
+          a.outletId !== null &&
+          allowedOutlets.has(a.outletId)
+        )
+      }
+      // MERCHANT_MANAGER
+      return a.outletId === null || allowedOutlets.has(a.outletId)
+    })
+    .filter((a) => (params.outletId ? a.outletId === params.outletId : true))
+    .filter((a) => (params.action ? a.action === params.action : true))
+    .filter((a) =>
+      params.resultCode ? a.resultCode === params.resultCode : true
+    )
+    .filter((a) => {
+      const occurredMs = Date.parse(a.occurredAt)
+      if (occurredMs > upperBoundMs) return false
+      if (fromMs !== null && occurredMs < fromMs) return false
+      if (toMs !== null && occurredMs >= toMs) return false
+      return true
+    })
+    .sort((a, b) => {
+      const diff = Date.parse(b.occurredAt) - Date.parse(a.occurredAt)
+      if (diff !== 0) return diff
+      return b.id.localeCompare(a.id)
+    })
+    .filter((a) => {
+      if (!cursorBound) return true
+      const occurredMs = Date.parse(a.occurredAt)
+      if (occurredMs < cursorBound.occurredAtMs) return true
+      if (occurredMs === cursorBound.occurredAtMs) {
+        return a.id.localeCompare(cursorBound.id) < 0
+      }
+      return false
+    })
+
+  const pageWithLookahead = filtered.slice(0, params.limit + 1)
+  const hasMore = pageWithLookahead.length > params.limit
+  const slice = hasMore
+    ? pageWithLookahead.slice(0, params.limit)
+    : pageWithLookahead
+
+  const items: MerchantActivityDto[] = slice.map((a) => ({
+    id: a.id,
+    actorId: a.actorId,
+    merchantId: a.merchantId,
+    outletId: a.outletId,
+    action: a.action,
+    resourceId:
+      a.action === "VOUCHER_VALIDATION" &&
+      (a.resultCode === "INVALID_CODE" || a.resultCode === "NOT_HONOURED")
+        ? null
+        : a.resourceId,
+    resultCode: a.resultCode,
+    requestId: a.requestId,
+    occurredAt: a.occurredAt,
+  }))
+
+  const lastItem = items[items.length - 1]
+  const nextCursor =
+    hasMore && lastItem
+      ? encodeCursor({
+          fp: filterFingerprint,
+          ts: Date.parse(lastItem.occurredAt),
+          id: lastItem.id,
+          ub: upperBoundMs,
+        })
+      : null
+
+  if (items.length === 0) {
+    return {
+      ok: true,
+      status: 200,
+      code: "ACTIVITIES_EMPTY",
+      message: "No matching records.",
+      data: { items: [], nextCursor: null },
+      serverTime,
+    }
+  }
+
+  return {
+    ok: true,
+    status: 200,
+    code: "ACTIVITIES_FOUND",
+    message: "List merchant activities.",
+    data: { items, nextCursor },
     serverTime,
   }
 }

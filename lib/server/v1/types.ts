@@ -154,6 +154,20 @@ export interface RedemptionRecord {
   redeemedAt: string
 }
 
+export type MerchantActivityAction =
+  | "VOUCHER_VALIDATION"
+  | "VOUCHER_REDEMPTION"
+
+export type MerchantActivityResultCode =
+  | "VALID"
+  | "INVALID_CODE"
+  | "EXPIRED"
+  | "ALREADY_REDEEMED"
+  | "NOT_HONOURED"
+  | "REDEEMED"
+  | "VOUCHER_EXPIRED"
+  | "BELOW_MINIMUM"
+
 export interface ActivityRecord {
   id: string
   actorId: string
@@ -164,6 +178,23 @@ export interface ActivityRecord {
   resultCode: string
   requestId: string
   occurredAt: string
+}
+
+export interface MerchantActivityDto {
+  id: string
+  actorId: string
+  merchantId: string
+  outletId: string | null
+  action: MerchantActivityAction
+  resourceId: string | null
+  resultCode: MerchantActivityResultCode
+  requestId: string
+  occurredAt: string
+}
+
+export interface MerchantActivityPageDto {
+  items: MerchantActivityDto[]
+  nextCursor: string | null
 }
 
 export interface IdempotencyRecord {
