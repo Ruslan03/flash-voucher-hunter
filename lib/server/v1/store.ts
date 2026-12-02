@@ -747,7 +747,7 @@ export function claimCampaignVoucherV1(params: {
 
   const operation = "claimVoucher"
   const fingerprint = sha256Hex(
-    JSON.stringify({ path: `/api/v1/campaigns/${params.campaignId}/claims` })
+    JSON.stringify({ path: `/campaigns/${params.campaignId}/claims` })
   )
 
   const existingIdemp = getActiveIdempotency(
@@ -1199,7 +1199,7 @@ export function redeemMerchantVoucherV1(params: {
   const operation = "redeemVoucher"
   const fingerprint = sha256Hex(
     JSON.stringify({
-      path: `/api/v1/merchant/vouchers/${params.voucherId}/redeem`,
+      path: `/merchant/vouchers/${params.voucherId}/redeem`,
       outletId: params.outletId,
       billAmountIdr: params.billAmountIdr,
     })

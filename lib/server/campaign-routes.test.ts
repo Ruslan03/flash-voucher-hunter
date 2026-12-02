@@ -14,7 +14,7 @@ it("registers campaign routes without conflicting dynamic slug names", () => {
       if (entry.isDirectory()) collectRoutes(entryPath)
       else if (entry.name === "route.ts") {
         const suffix = relative(root, directory).split(sep).join("/")
-        routes.push(`/api/v1/campaigns${suffix ? `/${suffix}` : ""}`)
+        routes.push(`/campaigns${suffix ? `/${suffix}` : ""}`)
       }
     }
   }
