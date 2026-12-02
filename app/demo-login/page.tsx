@@ -1,13 +1,8 @@
 import { notFound } from "next/navigation"
 import { mockApiEnabled } from "@/lib/server/mock-api-runtime"
 
-export default async function DemoLogin({
-  searchParams,
-}: {
-  searchParams: Promise<{ returnTo?: string }>
-}) {
+export default function DemoLogin() {
   if (!mockApiEnabled()) notFound()
-  const { returnTo } = await searchParams
   return (
     <main className="mx-auto mt-12 max-w-md space-y-5 rounded-2xl border bg-card p-6 shadow-card">
       <h1 className="text-2xl">Demo sign in</h1>
@@ -16,11 +11,6 @@ export default async function DemoLogin({
         accounts.
       </p>
       <form action="/api/mock/session" method="post" className="space-y-4">
-        <input
-          type="hidden"
-          name="returnTo"
-          value={returnTo ?? "/vouchers/C-1001"}
-        />
         <label htmlFor="persona" className="block text-sm font-semibold">
           Account
         </label>

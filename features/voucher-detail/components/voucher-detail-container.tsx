@@ -80,11 +80,6 @@ export function VoucherDetailContainer({
   else if (claimError?.code === "CLAIM_LIMIT_REACHED")
     label = "Claim limit reached"
 
-  const returnTo = encodeURIComponent(`/vouchers/${campaignId}`)
-  const loginPath = process.env.NEXT_PUBLIC_API_BASE_URL
-    ? "/login"
-    : "/demo-login"
-
   return (
     <VoucherDetailPage
       campaign={toVoucherDetail(campaign)}
@@ -123,7 +118,7 @@ export function VoucherDetailContainer({
               <p>{errorMessage(claimError)}</p>
               {claimError.code === "UNAUTHENTICATED" && (
                 <Link
-                  href={`${loginPath}?returnTo=${returnTo}`}
+                  href="/demo-login"
                   className="inline-block font-bold underline"
                 >
                   Sign in

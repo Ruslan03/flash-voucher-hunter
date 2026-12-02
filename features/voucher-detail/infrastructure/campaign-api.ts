@@ -1,3 +1,4 @@
+import { redirectIfUnauthorized } from "@/lib/api/auth-redirect"
 import type { Campaign, CampaignApi, ClaimReceipt, Result } from "../types/api"
 import type { Envelope } from "./api-dto"
 import { validCampaign, validEnvelope, validVoucher } from "./validate-response"
@@ -30,6 +31,8 @@ export function createCampaignApi(options: Options = {}): CampaignApi {
           : "NETWORK_ERROR"
       return { ok: false, error: { code } }
     }
+
+    redirectIfUnauthorized(response.status)
 
     const retryHeader = response.headers.get("Retry-After")
     const retrySeconds = retryHeader === null ? NaN : Number(retryHeader)
