@@ -6,6 +6,7 @@ export {
   type ApiRequestOptions,
   type ApiResult,
   type ListCampaignsQuery,
+  type ListMerchantActivitiesQuery,
   type ListMyVouchersQuery,
   type RedeemMerchantVoucherBody,
   type ValidateMerchantVoucherBody,

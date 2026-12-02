@@ -5,6 +5,9 @@ import type {
   CampaignDto,
   CampaignPageDto,
   CampaignSort,
+  MerchantActivityAction,
+  MerchantActivityPageDto,
+  MerchantActivityResultCode,
   RedemptionDto,
   ValidationResultDto,
   VoucherDto,
@@ -87,6 +90,16 @@ export interface ValidateMerchantVoucherBody {
 export interface RedeemMerchantVoucherBody {
   outletId: string
   billAmountIdr: number
+}
+
+export interface ListMerchantActivitiesQuery {
+  limit?: number
+  cursor?: string | null
+  outletId?: string | null
+  action?: MerchantActivityAction | null
+  resultCode?: MerchantActivityResultCode | null
+  from?: string | null
+  to?: string | null
 }
 
 export class ApiClient {
@@ -268,6 +281,17 @@ export class ApiClient {
         body,
       }
     )
+  }
+
+  listMerchantActivities(
+    query: ListMerchantActivitiesQuery = {},
+    signal?: AbortSignal
+  ): Promise<ApiResult<MerchantActivityPageDto>> {
+    return this.request<MerchantActivityPageDto>("/merchant/activities", {
+      method: "GET",
+      query: { ...query },
+      signal,
+    })
   }
 }
 
